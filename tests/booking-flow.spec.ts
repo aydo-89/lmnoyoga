@@ -242,10 +242,25 @@ test.describe('menu', () => {
   });
 
   test('every link can be tapped on a very short screen', async ({ page }) => {
-    await page.setViewportSize({ width: 568, height: 232 });
+    await page.setViewportSize({ width: 568, height: 200 });
     await menuButton(page).click();
-    await page.locator('#mobile-menu').getByRole('link', { name: 'About' }).click({ timeout: 3000 });
-    await expect(page).toHaveURL(/\/about/);
+    const menu = page.locator('#mobile-menu');
+    await expect(menu).toHaveCSS('opacity', '1');
+    const hit = (name: string) =>
+      menu.getByRole('link', { name }).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+      });
+    expect(await hit('About')).toBe(true);
+    // Scroll as a visitor would; Offerings then sits behind the header bar.
+    await page.mouse.move(284, 150);
+    await page.mouse.wheel(0, 500);
+    await expect.poll(() => hit('Contact')).toBe(true);
+    await menu.evaluate((el) => {
+      const link = [...el.querySelectorAll('a')].find((a) => a.textContent === 'Offerings')!;
+      el.scrollTop += link.getBoundingClientRect().top - 30;
+    });
+    expect(await hit('Offerings')).toBe(true);
   });
 
   test('releases the page if the screen becomes wide', async ({ page }) => {
@@ -375,13 +390,14 @@ test('moving back through fields keeps them clear of the header', async ({ page 
     await page.goto(path);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const el = page.locator(field);
-    // Start just below the field with the field itself scrolled out of view.
-    await el.evaluate((n: HTMLElement) => {
-      n.focus({ preventScroll: true });
-      scrollTo(0, n.getBoundingClientRect().bottom + scrollY + 5);
-    });
+    // Room to scroll the field to the top on tall screens too.
+    await page.addStyleTag({ content: 'body { padding-bottom: 100vh }' });
+    await el.focus();
     await page.keyboard.press('Tab');
-    await el.evaluate((n) => scrollTo(0, n.getBoundingClientRect().bottom + scrollY + 5));
+    // On screen but under the header: browsers only scroll a field like this
+    // into the clear if told about the header.
+    await el.evaluate((n) => scrollTo(0, n.getBoundingClientRect().top + scrollY - 8));
+    expect((await el.boundingBox())!.y).toBeLessThan(80);
     await page.keyboard.press('Shift+Tab');
     await expect(el).toBeFocused();
     await expect.poll(async () => (await el.boundingBox())!.y).toBeGreaterThanOrEqual(80);
