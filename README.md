@@ -51,6 +51,16 @@ npm run build
 npm start
 ```
 
+### 5. Run Browser Tests
+
+The tests cover the path to booking on small, regular and landscape phones and on desktop. They run against the production build and answer the external booking site with a local stub, so no real booking page is ever contacted.
+
+```bash
+npm run build
+npx playwright install chromium   # first time only
+npm run test:e2e
+```
+
 ## Project Structure
 
 ```

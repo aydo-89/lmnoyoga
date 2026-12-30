@@ -1,22 +1,20 @@
-'use client';
-
-import { useState } from 'react';
+import type { Metadata } from 'next';
+import EmailForm from '../components/EmailForm';
 import ScrollReveal from '../components/ScrollReveal';
+import { CONTACT_EMAIL } from '../lib/email';
+
+export const metadata: Metadata = { title: 'Contact' };
+
+const labelClass =
+  'block text-sm tracking-[0.3em] uppercase text-[#f4f4f4]/60 mb-4 font-display font-medium';
+const fieldClass =
+  'w-full bg-transparent border-b border-[#f4f4f4]/40 focus:border-[#9DBBAE] text-[#f4f4f4]/90 font-display text-xl md:text-2xl py-4 transition-colors duration-700';
 
 export default function Contact() {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSent(true);
-    setFormData({ name: '', email: '', message: '' });
-  };
-
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="pt-40 pb-20 px-6 lg:px-12">
+      <section className="pt-32 pb-12 md:pt-40 md:pb-20 px-6 lg:px-12">
         <div className="max-w-4xl mx-auto">
           <h1 className="font-display text-4xl md:text-5xl font-light tracking-editorial text-[#f4f4f4]/90 animate-fade-in opacity-0">
             Contact
@@ -26,79 +24,52 @@ export default function Contact() {
 
       <div className="section-divider" />
 
-      <section className="py-24 px-6 lg:px-12">
+      <section className="py-16 md:py-24 px-6 lg:px-12">
         <div className="max-w-2xl mx-auto">
-          {sent ? (
+          <EmailForm subject="Message from lmnoyoga.com" className="space-y-12">
             <ScrollReveal>
-              <div className="text-center py-20">
-                <p className="font-display text-3xl font-light text-[#f4f4f4]/60">
-                  Message received. We will be in touch.
-                </p>
-                <div className="ornament-line w-16 mx-auto mt-8" />
-              </div>
+              <label htmlFor="name" className={labelClass}>
+                Name
+              </label>
+              <input id="name" name="Name" type="text" required autoComplete="name" className={fieldClass} />
             </ScrollReveal>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-12">
-              <ScrollReveal>
-                <div>
-                  <label className="block text-sm tracking-[0.3em] uppercase text-[#f4f4f4]/50 mb-4 font-display font-medium">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full bg-transparent border-b border-[#f4f4f4]/15 focus:border-[#9DBBAE]/40 text-[#f4f4f4]/90 font-display text-xl md:text-2xl py-4 outline-none transition-colors duration-700"
-                  />
-                </div>
-              </ScrollReveal>
 
-              <ScrollReveal>
-                <div>
-                  <label className="block text-sm tracking-[0.3em] uppercase text-[#f4f4f4]/50 mb-4 font-display font-medium">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-transparent border-b border-[#f4f4f4]/15 focus:border-[#9DBBAE]/40 text-[#f4f4f4]/90 font-display text-xl md:text-2xl py-4 outline-none transition-colors duration-700"
-                  />
-                </div>
-              </ScrollReveal>
+            <ScrollReveal>
+              <label htmlFor="email" className={labelClass}>
+                Email
+              </label>
+              <input id="email" name="Email" type="email" required autoComplete="email" className={fieldClass} />
+            </ScrollReveal>
 
-              <ScrollReveal>
-                <div>
-                  <label className="block text-sm tracking-[0.3em] uppercase text-[#f4f4f4]/50 mb-4 font-display font-medium">
-                    Message
-                  </label>
-                  <textarea
-                    required
-                    rows={4}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full bg-transparent border-b border-[#f4f4f4]/15 focus:border-[#9DBBAE]/40 text-[#f4f4f4]/90 font-display text-xl md:text-2xl py-4 outline-none transition-colors duration-700 resize-none"
-                  />
-                </div>
-              </ScrollReveal>
+            <ScrollReveal>
+              <label htmlFor="message" className={labelClass}>
+                Message
+              </label>
+              <textarea id="message" name="Message" required rows={4} className={`${fieldClass} resize-none`} />
+            </ScrollReveal>
 
-              <ScrollReveal>
-                <button
-                  type="submit"
-                  className="hover-reveal-line border border-[#f4f4f4]/10 hover:border-[#9DBBAE]/40 text-[#f4f4f4]/60 hover:text-[#f4f4f4] text-sm tracking-[0.3em] uppercase px-12 py-5 transition-all duration-700"
-                >
-                  Send
-                </button>
-              </ScrollReveal>
-            </form>
-          )}
+            <ScrollReveal>
+              <button
+                type="submit"
+                aria-describedby="send-hint"
+                className="hover-reveal-line border border-[#f4f4f4]/30 hover:border-[#9DBBAE]/60 text-[#f4f4f4]/80 hover:text-[#f4f4f4] text-sm tracking-[0.3em] uppercase px-12 py-5 transition-all duration-700"
+              >
+                Send
+              </button>
+              <p id="send-hint" className="mt-6 text-base text-[#f4f4f4]/60">
+                Opens your email app with the message ready to send.
+              </p>
+            </ScrollReveal>
+          </EmailForm>
 
           <ScrollReveal>
-            <div className="mt-32 border-t border-[#f4f4f4]/[0.04] pt-16 space-y-4">
-              <p className="text-[#f4f4f4]/40 font-display text-lg">hello@lmnoyoga.com</p>
-              <p className="text-[#f4f4f4]/25 font-display text-lg">Minneapolis-St. Paul, Minnesota</p>
+            <div className="mt-20 md:mt-32 border-t border-[#f4f4f4]/[0.04] pt-16 space-y-4">
+              <p className="text-[#f4f4f4]/60 font-display text-lg">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block py-2 hover:text-[#9DBBAE] transition-colors duration-500">
+                  {CONTACT_EMAIL}
+                </a>
+              </p>
+              <p className="text-[#f4f4f4]/60 font-display text-lg">Minneapolis-St. Paul, Minnesota</p>
             </div>
           </ScrollReveal>
         </div>

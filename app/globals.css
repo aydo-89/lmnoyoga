@@ -28,6 +28,17 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ===== FOCUS ===== */
+:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 4px;
+}
+
+/* Only a target for the skip link */
+main:focus {
+  outline: none;
+}
+
 /* ===== TYPOGRAPHY ===== */
 .font-display {
   font-family: var(--font-cormorant), 'Times New Roman', serif;
@@ -148,6 +159,37 @@ html {
 .stagger-children.visible > *:nth-child(4) { transition-delay: 450ms; opacity: 1; transform: translateY(0); }
 .stagger-children.visible > *:nth-child(5) { transition-delay: 600ms; opacity: 1; transform: translateY(0); }
 .stagger-children.visible > *:nth-child(6) { transition-delay: 750ms; opacity: 1; transform: translateY(0); }
+
+/* Shows the content if the reveal script is late, blocked or turned off.
+   ScrollReveal adds .armed as soon as it takes over. */
+@keyframes revealFailsafe {
+  to { opacity: 1; transform: none; }
+}
+
+.reveal:not(.armed),
+.reveal-slow:not(.armed),
+.stagger-children:not(.armed) > * {
+  animation: revealFailsafe 0.9s ease-out 2.5s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .reveal,
+  .reveal-slow,
+  .stagger-children > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
 
 /* ===== ORNAMENTAL ELEMENTS ===== */
 .ornament-line {

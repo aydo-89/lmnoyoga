@@ -1,7 +1,9 @@
-'use client';
-
-import { useState } from 'react';
+import type { Metadata } from 'next';
+import EmailForm from '../components/EmailForm';
 import ScrollReveal from '../components/ScrollReveal';
+import { CONTACT_EMAIL } from '../lib/email';
+
+export const metadata: Metadata = { title: 'Offerings' };
 
 const communityLinks = [
   {
@@ -27,19 +29,10 @@ const communityLinks = [
 ];
 
 export default function Offerings() {
-  const [email, setEmail] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleWaitlist = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-    setEmail('');
-  };
-
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="pt-40 pb-20 px-6 lg:px-12">
+      <section className="pt-32 pb-12 md:pt-40 md:pb-20 px-6 lg:px-12">
         <div className="max-w-4xl mx-auto">
           <h1 className="font-display text-4xl md:text-5xl font-light tracking-editorial text-[#f4f4f4]/90 animate-fade-in opacity-0">
             Offerings
@@ -50,25 +43,25 @@ export default function Offerings() {
       <div className="section-divider" />
 
       {/* In Person — Heart Space */}
-      <section className="py-32 px-6 lg:px-12">
+      <section id="in-person" className="py-16 md:py-32 px-6 lg:px-12">
         <div className="max-w-3xl mx-auto">
           <ScrollReveal>
-            <div className="flex items-center gap-6 mb-16">
+            <div className="flex items-center gap-6 mb-10 md:mb-16">
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
-              <span className="text-lg md:text-xl tracking-[0.5em] uppercase text-[#f4f4f4]/35 font-display">
+              <span className="text-lg md:text-xl tracking-[0.5em] uppercase text-[#f4f4f4]/60 font-display">
                 In Person
               </span>
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
             </div>
 
             <div className="text-center">
-              <p className="font-display text-3xl md:text-4xl font-light text-[#f4f4f4]/60 mb-4">
+              <p className="font-display text-3xl md:text-4xl font-light text-[#f4f4f4]/80 mb-4">
                 Heart Space Studio
               </p>
-              <p className="text-[#f4f4f4]/25 text-lg mb-6">
+              <p className="text-[#f4f4f4]/60 text-lg mb-6">
                 South Minneapolis
               </p>
-              <p className="text-[#f4f4f4]/30 text-base mb-12 max-w-lg mx-auto leading-relaxed">
+              <p className="text-[#f4f4f4]/60 text-base mb-10 md:mb-12 max-w-lg mx-auto leading-relaxed">
                 Kriya Yoga, Sound Bath + Yoga Nidra, Gentle Yoga, and Private Events.
                 Register through Heart Space to reserve your spot.
                 Check the schedule for donation-based sound baths that raise funds
@@ -78,10 +71,20 @@ export default function Offerings() {
                 href="https://www.heartspacetherapy.org/sound-bathing-with-liane-1"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover-reveal-line border border-[#f4f4f4]/10 hover:border-[#9DBBAE]/40 text-[#f4f4f4]/60 hover:text-[#f4f4f4] text-sm tracking-[0.3em] uppercase px-12 py-5 transition-all duration-700 inline-block"
+                className="hover-reveal-line border border-[#f4f4f4]/30 hover:border-[#9DBBAE]/60 text-[#f4f4f4]/80 hover:text-[#f4f4f4] text-sm tracking-[0.3em] uppercase px-6 sm:px-12 py-5 transition-all duration-700 inline-block"
               >
                 Register for Classes
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
+              <p className="mt-8 text-[#f4f4f4]/60 text-base leading-relaxed">
+                Opens the Heart Space site in a new tab. Page not loading? Email{' '}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="inline-block py-2 underline underline-offset-4 hover:text-[#f4f4f4]"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+              </p>
             </div>
           </ScrollReveal>
         </div>
@@ -90,12 +93,12 @@ export default function Offerings() {
       <div className="section-divider" />
 
       {/* Virtual — Coming Soon + Waitlist */}
-      <section className="py-32 px-6 lg:px-12">
+      <section className="py-20 md:py-32 px-6 lg:px-12">
         <div className="max-w-3xl mx-auto">
           <ScrollReveal>
-            <div className="flex items-center gap-6 mb-16">
+            <div className="flex items-center gap-6 mb-10 md:mb-16">
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
-              <span className="text-lg md:text-xl tracking-[0.5em] uppercase text-[#f4f4f4]/35 font-display">
+              <span className="text-lg md:text-xl tracking-[0.5em] uppercase text-[#f4f4f4]/60 font-display">
                 Virtual
               </span>
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
@@ -106,31 +109,26 @@ export default function Offerings() {
                 Coming soon
               </p>
 
-              {submitted ? (
-                <p className="font-display text-xl text-[#9DBBAE]/60">
-                  You are on the list.
-                </p>
-              ) : (
-                <form
-                  onSubmit={handleWaitlist}
-                  className="max-w-md mx-auto flex flex-col sm:flex-row gap-4"
+              <EmailForm
+                subject="Virtual class waitlist"
+                className="max-w-md mx-auto flex flex-col sm:flex-row gap-4"
+              >
+                <input
+                  type="email"
+                  name="Email"
+                  required
+                  aria-label="Email"
+                  autoComplete="email"
+                  placeholder="Email"
+                  className="flex-1 min-w-0 bg-transparent border-b border-[#f4f4f4]/40 focus:border-[#9DBBAE] text-[#f4f4f4]/90 font-display text-lg py-3 transition-colors duration-700 placeholder:text-[#f4f4f4]/55"
+                />
+                <button
+                  type="submit"
+                  className="border border-[#f4f4f4]/30 hover:border-[#9DBBAE]/60 text-[#f4f4f4]/80 hover:text-[#f4f4f4] text-sm tracking-[0.3em] uppercase px-8 py-3 transition-all duration-700 shrink-0"
                 >
-                  <input
-                    type="email"
-                    required
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="flex-1 bg-transparent border-b border-[#f4f4f4]/15 focus:border-[#9DBBAE]/40 text-[#f4f4f4]/80 font-display text-lg py-3 outline-none transition-colors duration-700 placeholder:text-[#f4f4f4]/25"
-                  />
-                  <button
-                    type="submit"
-                    className="border border-[#f4f4f4]/10 hover:border-[#9DBBAE]/40 text-[#f4f4f4]/60 hover:text-[#f4f4f4] text-sm tracking-[0.3em] uppercase px-8 py-3 transition-all duration-700 shrink-0"
-                  >
-                    Join Waitlist
-                  </button>
-                </form>
-              )}
+                  Join Waitlist
+                </button>
+              </EmailForm>
             </div>
           </ScrollReveal>
         </div>
