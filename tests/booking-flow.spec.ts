@@ -105,7 +105,7 @@ test.describe('crash recovery', () => {
     await page.addInitScript(() => {
       const w = window as any;
       const Real = w.IntersectionObserver;
-      w.broken = true;
+      w.broken = !localStorage.getItem('repaired');
       w.IntersectionObserver = class {
         constructor(cb: any, options: any) {
           if (w.broken && Array.isArray(options?.threshold)) throw new Error('synthetic failure');
@@ -116,29 +116,35 @@ test.describe('crash recovery', () => {
     await page.goto('/contact');
     await expect(page.getByRole('heading', { name: /did not load/i })).toBeVisible();
     await expect(page.locator('nav')).toHaveCount(1);
-    await page.evaluate(() => {
-      (window as any).broken = false;
-    });
+    await page.evaluate(() => localStorage.setItem('repaired', '1'));
     await page.getByRole('button', { name: /try again/i }).click();
     await expect(page.getByRole('heading', { name: 'Contact' })).toBeVisible();
+  });
+
+  test('a page that failed to download can be retried', async ({ page, context }) => {
+    let online = true;
+    await context.route('**/_next/static/chunks/app/offerings/**', (r) => (online ? r.continue() : r.abort()));
+    online = false;
+    await page.goto('/about');
+    if (!isDesktop(page)) await menuButton(page).click();
+    await page.locator('nav').getByRole('link', { name: 'Offerings' }).last().click();
+    await expect(page.getByRole('heading', { name: /did not load/i })).toBeVisible();
+    online = true;
+    await page.getByRole('button', { name: /try again/i }).click();
+    await expect(cta(page)).toBeVisible();
   });
 
   test('a layout crash can be retried', async ({ page }) => {
     test.skip(isDesktop(page), 'the menu used to cause the crash is only shown on narrow screens');
     await page.goto('/contact');
     await page.evaluate(() => {
-      const w = window as any;
-      w.savedMatchMedia = w.matchMedia;
-      w.matchMedia = () => {
+      (window as any).matchMedia = () => {
         throw new Error('synthetic failure');
       };
     });
     await menuButton(page).click();
     await expect(page.getByRole('heading', { name: /did not load/i })).toBeVisible();
-    await page.evaluate(() => {
-      const w = window as any;
-      w.matchMedia = w.savedMatchMedia;
-    });
+    await expect(page).toHaveTitle(/did not load/i);
     await page.getByRole('button', { name: /try again/i }).click();
     await expect(page.getByRole('heading', { name: 'Contact' })).toBeVisible();
     // The crash must not leave the page locked behind the menu.
@@ -225,6 +231,23 @@ test.describe('menu', () => {
     await expect(about).toBeHidden();
   });
 
+  test('closes on Back within the same page', async ({ page }) => {
+    await page.goto('/offerings#main');
+    await page.evaluate(() => history.pushState(null, '', '#in-person'));
+    await menuButton(page).click();
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
+    await page.goBack();
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('main')).not.toHaveAttribute('inert');
+  });
+
+  test('every link can be tapped on a very short screen', async ({ page }) => {
+    await page.setViewportSize({ width: 568, height: 232 });
+    await menuButton(page).click();
+    await page.locator('#mobile-menu').getByRole('link', { name: 'About' }).click({ timeout: 3000 });
+    await expect(page).toHaveURL(/\/about/);
+  });
+
   test('releases the page if the screen becomes wide', async ({ page }) => {
     await menuButton(page).click();
     await page.setViewportSize({ width: 1024, height: 768 });
@@ -273,6 +296,21 @@ test.describe('forms', () => {
     await expect.poll(() => mail.length).toBe(1);
     expect(new URL(mail[0]).searchParams.get('body')).toContain('visitor@example.com');
     expect(external).toEqual([]);
+  });
+
+  test('submitting again is announced again', async ({ page }) => {
+    await page.goto('/contact');
+    await page.getByLabel('Name').fill('Test Visitor');
+    await page.getByLabel('Email').fill('visitor@example.com');
+    await page.getByLabel('Message').fill('Hello');
+    const send = page.getByRole('button', { name: /send/i });
+    await send.click();
+    await expect(page.getByRole('status')).toContainText(/not sent yet/i);
+    await page.getByRole('status').evaluate((el) => {
+      new MutationObserver(() => ((window as any).announced = true)).observe(el, { childList: true, subtree: true, characterData: true });
+    });
+    await send.click();
+    await expect.poll(() => page.evaluate(() => (window as any).announced)).toBe(true);
   });
 
   test('blank and malformed entries are stopped', async ({ page }) => {
@@ -330,6 +368,31 @@ test.describe('forms', () => {
     await expect(page.getByRole('status')).toContainText(/copied/i);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Hello');
   });
+});
+
+test('moving back through fields keeps them clear of the header', async ({ page }) => {
+  for (const [path, field] of [['/offerings', 'input[type=email]'], ['/contact', '#name'], ['/contact', '#email']]) {
+    await page.goto(path);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const el = page.locator(field);
+    // Start just below the field with the field itself scrolled out of view.
+    await el.evaluate((n: HTMLElement) => {
+      n.focus({ preventScroll: true });
+      scrollTo(0, n.getBoundingClientRect().bottom + scrollY + 5);
+    });
+    await page.keyboard.press('Tab');
+    await el.evaluate((n) => scrollTo(0, n.getBoundingClientRect().bottom + scrollY + 5));
+    await page.keyboard.press('Shift+Tab');
+    await expect(el).toBeFocused();
+    await expect.poll(async () => (await el.boundingBox())!.y).toBeGreaterThanOrEqual(80);
+  }
+});
+
+test('sections can be found by heading', async ({ page }) => {
+  await page.goto('/offerings');
+  for (const name of ['In Person', 'Heart Space Studio', 'Virtual', 'Community Support']) {
+    await expect(page.getByRole('heading', { name })).toHaveCount(1);
+  }
 });
 
 test('focus is visible on booking controls', async ({ page }) => {

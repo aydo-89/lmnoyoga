@@ -24,7 +24,6 @@ export default function Navigation() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Covers navigation that does not go through a menu link, such as Back.
   useEffect(() => setIsOpen(false), [pathname]);
 
   useEffect(() => {
@@ -41,16 +40,20 @@ export default function Navigation() {
       setIsOpen(false);
       buttonRef.current?.focus();
     };
-    const wide = window.matchMedia('(min-width: 768px)');
-    const handleWide = () => setIsOpen(false);
+    // In rem like Tailwind's md:, so both switch together at any font size.
+    const wide = window.matchMedia('(min-width: 48rem)');
+    const close = () => setIsOpen(false);
 
     document.addEventListener('keydown', handleKey);
-    wide.addEventListener('change', handleWide);
+    wide.addEventListener('change', close);
+    // Back can change only the #hash, which leaves the pathname as it was.
+    window.addEventListener('popstate', close);
     return () => {
       main?.removeAttribute('inert');
       root.style.overflow = '';
       document.removeEventListener('keydown', handleKey);
-      wide.removeEventListener('change', handleWide);
+      wide.removeEventListener('change', close);
+      window.removeEventListener('popstate', close);
     };
   }, [isOpen]);
 
@@ -76,11 +79,11 @@ export default function Navigation() {
       <div
         className={`relative z-10 transition-all duration-500 ${
           scrolled && !isOpen ? 'bg-[#0a0a0a]/90 backdrop-blur-md' : 'bg-transparent'
-        }`}
+        } ${isOpen ? 'pointer-events-none' : ''}`}
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
           <div className="flex justify-between items-center h-20">
-            <Link href="/" className="relative z-10 py-2" onClick={() => setIsOpen(false)}>
+            <Link href="/" className="relative z-10 py-2 pointer-events-auto" onClick={() => setIsOpen(false)}>
               <span
                 className={`font-display text-2xl font-semibold tracking-editorial transition-colors duration-700 ${logoOpacity}`}
               >
@@ -105,7 +108,7 @@ export default function Navigation() {
               ref={buttonRef}
               type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className="md:hidden relative z-10 -mr-2 flex h-11 w-11 items-center justify-center"
+              className="md:hidden relative z-10 pointer-events-auto -mr-2 flex h-11 w-11 items-center justify-center"
               aria-label="Menu"
               aria-expanded={isOpen}
               aria-controls="mobile-menu"
@@ -122,11 +125,11 @@ export default function Navigation() {
 
       <div
         id="mobile-menu"
-        className={`md:hidden fixed inset-0 bg-[#0a0a0a] transition-all duration-500 flex items-center justify-center ${
+        className={`md:hidden fixed inset-0 bg-[#0a0a0a] transition-all duration-500 flex overflow-y-auto ${
           isOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
         }`}
       >
-        <div className="flex flex-col items-center space-y-8">
+        <div className="m-auto py-20 flex flex-col items-center space-y-8">
           {navLinks.map((link) => (
             <Link
               key={link.href}

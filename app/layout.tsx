@@ -1,16 +1,8 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
 import Navigation from './components/Navigation';
 import CursorGlow from './components/CursorGlow';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-cormorant',
-  display: 'swap',
-});
-
+import { cormorant } from './lib/font';
 
 export const metadata: Metadata = {
   title: {

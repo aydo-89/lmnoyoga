@@ -48,16 +48,16 @@ export default function Offerings() {
           <ScrollReveal>
             <div className="flex items-center gap-6 mb-10 md:mb-16">
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
-              <span className="text-lg md:text-xl tracking-[0.5em] uppercase text-[#f4f4f4]/60 font-display">
+              <h2 className="text-lg md:text-xl tracking-[0.5em] uppercase text-[#f4f4f4]/60 font-display">
                 In Person
-              </span>
+              </h2>
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
             </div>
 
             <div className="text-center">
-              <p className="font-display text-3xl md:text-4xl font-light text-[#f4f4f4]/80 mb-4">
+              <h3 className="font-display text-3xl md:text-4xl font-light text-[#f4f4f4]/80 mb-4">
                 Heart Space Studio
-              </p>
+              </h3>
               <p className="text-[#f4f4f4]/60 text-lg mb-6">
                 South Minneapolis
               </p>
@@ -98,9 +98,9 @@ export default function Offerings() {
           <ScrollReveal>
             <div className="flex items-center gap-6 mb-10 md:mb-16">
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
-              <span className="text-lg md:text-xl tracking-[0.5em] uppercase text-[#f4f4f4]/60 font-display">
+              <h2 className="text-lg md:text-xl tracking-[0.5em] uppercase text-[#f4f4f4]/60 font-display">
                 Virtual
-              </span>
+              </h2>
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
             </div>
 
@@ -124,11 +124,15 @@ export default function Offerings() {
                 />
                 <button
                   type="submit"
+                  aria-describedby="waitlist-hint"
                   className="border border-[#f4f4f4]/30 hover:border-[#9DBBAE]/60 text-[#f4f4f4]/80 hover:text-[#f4f4f4] text-sm tracking-[0.3em] uppercase px-8 py-3 transition-all duration-700 shrink-0"
                 >
                   Join Waitlist
                 </button>
               </EmailForm>
+              <p id="waitlist-hint" className="mt-6 text-base text-[#f4f4f4]/60">
+                Opens your email app with the request ready to send.
+              </p>
             </div>
           </ScrollReveal>
         </div>
@@ -142,13 +146,13 @@ export default function Offerings() {
           <ScrollReveal>
             <div className="flex items-center gap-6 mb-12">
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
-              <span className="text-xs tracking-[0.5em] uppercase text-[#f4f4f4]/20 font-display">
+              <h2 className="text-xs tracking-[0.5em] text-center uppercase text-[#f4f4f4]/60 font-display">
                 Community Support
-              </span>
+              </h2>
               <div className="h-px flex-1 bg-[#f4f4f4]/5" />
             </div>
 
-            <p className="text-[#f4f4f4]/30 text-lg leading-relaxed mb-10 text-center">
+            <p className="text-[#f4f4f4]/60 text-lg leading-relaxed mb-10 text-center">
               Consider supporting these organizations doing meaningful work.
             </p>
 
@@ -163,10 +167,10 @@ export default function Offerings() {
                 >
                   <div className="h-px w-6 bg-[#9DBBAE]/20 group-hover/link:w-12 group-hover/link:bg-[#9DBBAE]/40 transition-all duration-500" />
                   <div>
-                    <span className="font-display text-xl text-[#f4f4f4]/50 group-hover/link:text-[#9DBBAE] transition-colors duration-500">
+                    <span className="font-display text-xl text-[#f4f4f4]/80 group-hover/link:text-[#9DBBAE] transition-colors duration-500">
                       {link.name}
                     </span>
-                    <span className="block text-sm text-[#f4f4f4]/20 mt-1">
+                    <span className="block text-sm text-[#f4f4f4]/60 mt-1">
                       {link.description}
                     </span>
                   </div>

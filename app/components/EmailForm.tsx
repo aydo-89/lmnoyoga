@@ -21,6 +21,7 @@ const actionClass =
  */
 export default function EmailForm({ subject, className, children }: EmailFormProps) {
   const [draft, setDraft] = useState<EmailDraft | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -41,6 +42,7 @@ export default function EmailForm({ subject, className, children }: EmailFormPro
     const next = createDraft(subject, fields);
     setDraft(next);
     setCopyState('idle');
+    setAttempt((n) => n + 1);
     if (!next.tooLong) window.location.href = next.href;
   };
 
@@ -58,6 +60,7 @@ export default function EmailForm({ subject, className, children }: EmailFormPro
     } catch {
       setCopyState('failed');
     }
+    setAttempt((n) => n + 1);
   };
 
   let status = '';
@@ -87,10 +90,11 @@ export default function EmailForm({ subject, className, children }: EmailFormPro
         {children}
       </form>
       <p role="status" className={`break-words text-lg leading-relaxed text-[#9DBBAE] ${draft ? 'mt-8' : ''}`}>
-        {status}
+        {/* A new element each time, so repeating an action is announced again. */}
+        {status && <span key={attempt}>{status}</span>}
       </p>
       {draft && (
-        <div className="mt-2 -mx-3 flex flex-wrap">
+        <div className="mt-2 -mx-3">
           {!draft.tooLong && (
             <a href={draft.href} className={actionClass}>
               Open email again
